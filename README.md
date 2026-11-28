@@ -22,7 +22,11 @@ method needs to reach a given error rate**.
 | `src/make_paper_figures.py` | `figures/{learning_curves,grouped,test_roc}.pdf` |
 | `src/make_tables.py` | LaTeX tables and `numbers.tex` (every number quoted in the text) -> `paper/tables/` |
 | `paper/` | NeurIPS LaTeX: `main.tex` (final paper, official `neurips_2026.sty`), `early_draft.tex` (16 Nov checkpoint, 2025 style as submitted) |
-| `submissions/` | Canvas uploads (`baseline.txt`, `baseline.png`, `early_draft.pdf`, `draft.pdf` for 30 Nov, `final_paper.pdf`) |
+| `src/make_slide_figures.py` | Larger figures for the video slides -> `figures/slide_*.pdf` |
+| `video/` | `slides.tex`/`slides.pdf` (11 slides) and `script.md` (timed 5-minute script, two speakers) |
+| `docs/reading_list.md` | Every reference with a link, to tick off while reading |
+| `reproduce.sh` | Reruns everything except the one-time test evaluation; numbers must not change |
+| `submissions/` | Canvas uploads (`baseline.txt`, `baseline.png`, `early_draft.pdf`, `draft.pdf` for 30 Nov, `paper.pdf` for 4 and 11 Dec) |
 
 ## Reproduce
 

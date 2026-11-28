@@ -33,7 +33,7 @@ Table~\ref{tab:baseline} gives the baseline estimates on the development notes a
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{../figures/baseline.png}
-  \caption{Baseline-checkpoint figure. (a) Logistic-regression CV error across the $C$ grid, $\pm$1 SE. (b) The first learning curves (three methods, six sizes); the main text extends these.}
+  \caption{The baseline needs almost no regularisation: its CV error falls as $C$ grows and is flat from $C=100$ to $1000$. (a) Logistic-regression CV error across the $C$ grid, $\pm$1 SE. (b) The first learning curves (three methods, six sizes); the main text extends these.}
   \label{fig:cgrid}
 \end{figure}
 
@@ -96,7 +96,7 @@ Table~\ref{tab:baseline} gives the baseline estimates on the development notes a
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.55\linewidth]{../figures/test_roc.pdf}
-  \caption{ROC curves on the 270 test notes, zoomed to the top-left corner.}
+  \caption{On the test notes every method ranks almost every note correctly (AUC $\ge$ 0.996); the curves differ by one or two notes. ROC curves on the 270 test notes, zoomed to the top-left corner.}
   \label{fig:roc}
 \end{figure}
 

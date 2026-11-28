@@ -276,9 +276,12 @@ def numbers(b, te):
     nb = pd.read_csv(RESULTS / "neighbour_check_summary.csv")
     for _, x in nb.iterrows():
         k = x.kind.capitalize() + word[x.n_train]
-        m[f"nnForged{k}"] = f"{x.median_dist_forged:.2f}"
-        m[f"nnGenuine{k}"] = f"{x.median_dist_genuine:.2f}"
+        m[f"nnForged{k}"] = f"{x.median_dist_forged:.3f}"
+        m[f"nnForgedSe{k}"] = f"{x.median_dist_forged_se:.3f}"
+        m[f"nnGenuine{k}"] = f"{x.median_dist_genuine:.3f}"
+        m[f"nnGenuineSe{k}"] = f"{x.median_dist_genuine_se:.3f}"
         m[f"nnSibling{k}"] = f"{100 * x.share_forged_nn_is_sibling:.1f}\\%"
+        m[f"nnSiblingSe{k}"] = f"{100 * x.share_forged_nn_is_sibling_se:.1f}"
     ref = json.loads((RESULTS / "sibling_reference.json").read_text())
     m["sibDist"] = f"{ref['median_nearest_sibling']:.2f}"
     m["nonSibDist"] = f"{ref['median_nearest_non_sibling_forged']:.2f}"
