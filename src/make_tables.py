@@ -88,12 +88,13 @@ def learning_table():
             + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
-ORDER = ["Logistic regression", "kNN", "Random forest", "Gradient boosting", "Neural network"]
+QUAD = "Logistic regression (quadratic)"
+ORDER = ["Logistic regression", QUAD, "kNN", "Random forest", "Gradient boosting", "Neural network"]
 EXT = {"Random forest", "Gradient boosting", "Neural network"}
 
 
 def label(m):
-    return {"kNN": "$k$NN"}.get(m, m) + ("$^\\dagger$" if m in EXT else "")
+    return {"kNN": "$k$NN", QUAD: "LR, quadratic$^\\ddagger$"}.get(m, m) + ("$^\\dagger$" if m in EXT else "")
 
 
 def tabular(spec, header, lines):
@@ -153,7 +154,7 @@ def paired_table(sizes=(10, 20, 50, 100, 200, 400, 800)):
 
 def test_table(te):
     lines = []
-    for m in ORDER:
+    for m in [m for m in ORDER if m in te["methods"]]:
         x = te["methods"][m]
         lo, hi = x["wilson95"]
         mc = x.get("mcnemar_vs_lr")
@@ -165,25 +166,41 @@ def test_table(te):
                    "& AUC & $p$ vs LR", lines)
 
 
-def grouped_table():
+def grouped_table(sizes=(20, 50, 100, 200, 400, 800)):
     s = pd.read_csv(RESULTS / "learning_curves_summary.csv")
     g = pd.read_csv(RESULTS / "learning_curves_grouped_summary.csv")
     lines = []
-    for n in sorted(g.n_train.unique()):
+    for m in ORDER:
         cells = []
-        for m in ["Logistic regression", "kNN"]:
+        for n in sizes:
             a = s[(s.method == m) & (s.n_train == n)].iloc[0]
             b = g[(g.method == m) & (g.n_train == n)].iloc[0]
-            cells += [f"{100 * a['mean']:.2f} $\\pm$ {100 * a.se:.2f}",
-                      f"{100 * b['mean']:.2f} $\\pm$ {100 * b.se:.2f}"]
-        lines.append(f"{n} & " + " & ".join(cells) + " \\\\")
-    return tabular("rcccc", " & \\multicolumn{2}{c}{Logistic regression} & \\multicolumn{2}{c}{$k$NN} \\\\\n"
-                   "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\n$n$ & random & grouped & random & grouped", lines)
+            d, se = b["mean"] - a["mean"], math.hypot(a.se, b.se)
+            txt = f"{100 * a['mean']:.2f} / {100 * b['mean']:.2f}"
+            cells.append(f"\\textbf{{{txt}}}" if abs(d) > 2 * se else txt)
+        lines.append(f"{label(m)} & " + " & ".join(cells) + " \\\\")
+    return tabular("l" + "c" * len(sizes), "Method & " + " & ".join(f"$n={n}$" for n in sizes), lines)
+
+
+def neighbour_table():
+    s = pd.read_csv(RESULTS / "neighbour_check_summary.csv")
+    lines = []
+    for n in sorted(s.n_train.unique()):
+        r = s[(s.kind == "random") & (s.n_train == n)].iloc[0]
+        g = s[(s.kind == "grouped") & (s.n_train == n)].iloc[0]
+        lines.append(f"{n} & {r.median_dist_forged:.3f} & {g.median_dist_forged:.3f} & "
+                     f"{r.median_dist_genuine:.3f} & {100 * r.share_forged_nn_is_sibling:.1f} & "
+                     f"{100 * r.knn1_error:.2f} $\\pm$ {100 * r.knn1_error_se:.2f} & "
+                     f"{100 * g.knn1_error:.2f} $\\pm$ {100 * g.knn1_error_se:.2f} \\\\")
+    return tabular("rcccccc", " & \\multicolumn{3}{c}{Median distance to nearest training note} & Sibling & "
+                   "\\multicolumn{2}{c}{1-NN error (\\%)} \\\\\n"
+                   "\\cmidrule(lr){2-4}\\cmidrule(lr){6-7}\n"
+                   "$n$ & forged, random & forged, grouped & genuine, random & (\\%) & random & grouped", lines)
 
 
 def pretty_params(m, d):
     d = ast.literal_eval(d.replace("np.float64(", "(").replace("np.int64(", "("))
-    if m == "Logistic regression":
+    if m in ("Logistic regression", QUAD):
         return f"$C={d['clf__C']:.3g}$"
     if m == "kNN":
         return f"$k={d['clf__n_neighbors']}$"
@@ -211,11 +228,13 @@ def forest_setting(b):
     return out + (f", {b['criterion']}" if "criterion" in b else "")
 
 
-def forest_table(f):
-    lines = [f"{k} & {v['n_configs']} & {100 * v['cv_error']:.2f} $\\pm$ {100 * v['se']:.2f} & "
+def forest_table(f, b):
+    lines = [f"Logistic regression (baseline), $C={b['lr_best_C']:g}$ & 13 & "
+             f"{100 * b['lr_cv_error_at_best_C']['mean']:.2f} $\\pm$ {100 * b['lr_cv_error_at_best_C']['se']:.2f} & -- \\\\"]
+    lines += [f"{k} & {v['n_configs']} & {100 * v['cv_error']:.2f} $\\pm$ {100 * v['se']:.2f} & "
              + forest_setting(v["best"]) + " \\\\"
              for k, v in f.items() if k != "oob_vs_trees"]
-    grid = tabular("lrcl", "Grid & Configs & CV error (\\%) & Best setting", lines)
+    grid = tabular("lrcl", "Model / grid & Configs & CV error (\\%) & Best setting", lines)
     oob = tabular("l" + "r" * len(f["oob_vs_trees"]),
                   "Trees & " + " & ".join(str(o["trees"]) for o in f["oob_vs_trees"]),
                   ["OOB error (\\%) & " + " & ".join(f"{100 * o['oob_error']:.2f}"
@@ -229,7 +248,7 @@ def numbers(b, te):
     p = pd.read_csv(RESULTS / "paired_vs_lr.csv")
     r = pd.read_csv(RESULTS / "n_to_reach.csv")
     tag = {"Logistic regression": "LR", "kNN": "KNN", "Random forest": "RF",
-           "Gradient boosting": "GB", "Neural network": "NN"}
+           "Gradient boosting": "GB", "Neural network": "NN", QUAD: "QLR"}
     word = {10: "Ten", 20: "Twenty", 30: "Thirty", 50: "Fifty", 100: "Hundred", 150: "OneFifty",
             200: "TwoHundred", 300: "ThreeHundred", 400: "FourHundred", 600: "SixHundred",
             800: "EightHundred"}
@@ -237,15 +256,33 @@ def numbers(b, te):
          "LRnested": pct(b["lr_nested_cv_error"]["mean"]), "LRnestedse": pct(b["lr_nested_cv_error"]["se"])}
     for _, x in s.iterrows():
         m[f"err{tag[x.method]}{word[x.n_train]}"] = f"{100 * x['mean']:.2f}\\%"
+        m[f"errse{tag[x.method]}{word[x.n_train]}"] = f"{100 * x.se:.2f}"
     for _, x in p.iterrows():
-        m[f"diff{tag[x.method]}{word[x.n_train]}"] = f"{100 * x.mean_diff:+.2f}"
+        m[f"diff{tag[x.method]}{word[x.n_train]}"] = f"${100 * x.mean_diff:+.2f}$"
         m[f"se{tag[x.method]}{word[x.n_train]}"] = f"{100 * x.se:.2f}"
         m[f"wins{tag[x.method]}{word[x.n_train]}"] = str(x.wins)
     for _, x in r.iterrows():
-        m[f"reach{tag[x.method]}{'Two' if np.isclose(x.target, 0.02) else 'One'}"] = fmt_n(x.n_needed)
+        t = 'Two' if np.isclose(x.target, 0.02) else 'One'
+        m[f"reach{tag[x.method]}{t}"] = fmt_n(x.n_needed)
+        m[f"reach{tag[x.method]}{t}ci"] = f"{fmt_n(x.lo95)}--{fmt_n(x.hi95)}"
     g = pd.read_csv(RESULTS / "learning_curves_grouped_summary.csv")
     for _, x in g.iterrows():
         m[f"gerr{tag[x.method]}{word[x.n_train]}"] = f"{100 * x['mean']:.2f}\\%"
+        m[f"gerrse{tag[x.method]}{word[x.n_train]}"] = f"{100 * x.se:.2f}"
+    gp = pd.read_csv(RESULTS / "paired_vs_lr_grouped.csv")
+    for _, x in gp.iterrows():
+        m[f"gdiff{tag[x.method]}{word[x.n_train]}"] = f"${100 * x.mean_diff:+.2f}$"
+        m[f"gse{tag[x.method]}{word[x.n_train]}"] = f"{100 * x.se:.2f}"
+    nb = pd.read_csv(RESULTS / "neighbour_check_summary.csv")
+    for _, x in nb.iterrows():
+        k = x.kind.capitalize() + word[x.n_train]
+        m[f"nnForged{k}"] = f"{x.median_dist_forged:.2f}"
+        m[f"nnGenuine{k}"] = f"{x.median_dist_genuine:.2f}"
+        m[f"nnSibling{k}"] = f"{100 * x.share_forged_nn_is_sibling:.1f}\\%"
+    ref = json.loads((RESULTS / "sibling_reference.json").read_text())
+    m["sibDist"] = f"{ref['median_nearest_sibling']:.2f}"
+    m["nonSibDist"] = f"{ref['median_nearest_non_sibling_forged']:.2f}"
+    m["sibShare"] = f"{100 * ref['share_nearest_forged_is_sibling']:.1f}\\%"
     for k, x in te["methods"].items():
         m[f"test{tag[k]}"] = f"{100 * x['test_error']:.2f}\\%"
         m[f"testerr{tag[k]}"] = str(x["test_errors"])
@@ -262,7 +299,7 @@ def main():
                       ("learning_full", learning_full_table()), ("reach", reach_table()),
                       ("paired", paired_table()), ("test", test_table(te)),
                       ("grouped", grouped_table()), ("params", params_table()),
-                      ("forest", forest_table(f)), ("numbers", numbers(b, te))]:
+                      ("forest", forest_table(f, b)), ("neighbour", neighbour_table()), ("numbers", numbers(b, te))]:
         (OUT / f"{name}.tex").write_text("% generated by src/make_tables.py\n" + tex)
         print("wrote", OUT / f"{name}.tex")
 

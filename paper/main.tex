@@ -23,6 +23,10 @@
 
 \input{tables/numbers.tex}
 
+% Preliminary / final video link, shown under the author names on page 1.
+% Leave empty to hide the line (e.g. for the 30 November analysis draft).
+\def\videourl{}
+
 \title{How Many Training Notes? Sample Efficiency of Linear, Nearest-Neighbour, Tree and Neural Classifiers for Forged-Banknote Detection}
 
 \author{%
@@ -35,9 +39,14 @@
 
 \begin{document}
 \maketitle
+\ifx\videourl\empty\else
+\vspace{-1.6em}
+\begin{center}\small Video (5 min): \url{\videourl}\end{center}
+\vspace{0.4em}
+\fi
 
 \begin{abstract}
-On the UCI Banknote Authentication benchmark, a tuned logistic regression already misclassifies only \LRcv{} of notes in cross-validation, so ranking methods by final accuracy compares noise. We instead ask how many labelled training notes each method needs. We compare logistic regression (the baseline) and $k$-nearest neighbours, with random forests, gradient boosting and a small neural network as extensions, along learning curves from 10 to 800 training notes. Each size has 50 paired draws, and every method is tuned by cross-validation inside each draw. Logistic regression learns fastest of the core methods at first (2\% error from about \reachLRTwo{} notes) but levels off near 0.6\%. $k$NN overtakes it at about 100 notes and reaches 1\% error from about \reachKNNOne{} notes, against \reachLROne{}. Tree ensembles are the slowest learners, while an 8-unit neural network has the lowest error at every size and reaches 1\% from about \reachNNOne{} notes. A check for several images of the same physical specimen leaves these results unchanged. On the 270-note test set, all methods make 0--3 errors and are statistically tied, which is why the learning curves, not the test set, carry the comparison.
+On the UCI Banknote Authentication benchmark, a tuned logistic regression already misclassifies only \LRcv{} $\pm$ \LRcvse{} of notes in cross-validation, so ranking methods by final accuracy compares noise. We instead ask how many labelled training notes each method needs to reach 2\% and 1\% error. Along learning curves from 10 to 800 notes, with 50 paired draws per size and tuning by cross-validation inside each draw, we compare logistic regression (the course baseline) and $k$-nearest neighbours, with tree ensembles and a small neural network as extensions. Logistic regression reaches 2\% from about \reachLRTwo{} notes but needs about \reachLROne{} (95\% CI \reachLROneci{}) for 1\%, because its linear boundary leaves a bias floor near 0.6\%; adding quadratic terms removes it. $k$NN is clearly worse below 100 notes but reaches 1\% from about \reachKNNOne{} (\reachKNNOneci{}). This crossover survives keeping all images of a forged specimen on one side of every split, and forged notes are no closer to their nearest training note than genuine ones. A small neural network is the most sample-efficient method (1\% from about \reachNNOne{} notes). On the 270-note test set all methods make 0--3 errors, a statistical tie.
 \end{abstract}
 
 \input{sections/intro.tex}

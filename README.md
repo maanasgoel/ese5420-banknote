@@ -14,21 +14,23 @@ method needs to reach a given error rate**.
 | `data/split.csv` | Fixed dev/test assignment per original row (`row_id` = 0-based line in raw file) |
 | `src/common.py` | Loading, de-duplication, split, model pipelines and grids |
 | `src/baseline.py` | Baseline checkpoint numbers -> `results/baseline.json` |
-| `src/learning_curves.py` | 50 draws x 11 training sizes x 5 methods, plus block-grouped draws -> `results/learning_curves_*.csv` |
+| `src/learning_curves.py` | 50 draws x 11 sizes x 6 models (incl. quadratic-LR diagnostic), plus specimen-grouped draws -> `results/learning_curves_*.csv` |
+| `src/neighbour_check.py` | Distance from each evaluation note to its nearest training note; sibling share -> `results/neighbour_check_*.csv` |
 | `src/analyse.py` | Paired differences, notes needed to reach 2%/1%, chosen hyperparameters, forest check |
 | `src/test_eval.py` | The one-time test-set evaluation -> `results/test_*.{json,csv}` |
 | `src/make_figure.py` | `figures/baseline.png` (baseline checkpoint) |
 | `src/make_paper_figures.py` | `figures/{learning_curves,grouped,test_roc}.pdf` |
 | `src/make_tables.py` | LaTeX tables and `numbers.tex` (every number quoted in the text) -> `paper/tables/` |
 | `paper/` | NeurIPS LaTeX: `main.tex` (final paper, official `neurips_2026.sty`), `early_draft.tex` (16 Nov checkpoint, 2025 style as submitted) |
-| `submissions/` | Canvas uploads (`baseline.txt`, `baseline.png`, `early_draft.pdf`, `final_paper.pdf`) |
+| `submissions/` | Canvas uploads (`baseline.txt`, `baseline.png`, `early_draft.pdf`, `draft.pdf` for 30 Nov, `final_paper.pdf`) |
 
 ## Reproduce
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python src/baseline.py
-.venv/bin/python src/learning_curves.py      # ~20 min on 8 cores
+.venv/bin/python src/learning_curves.py      # ~22 min on 8 cores
+.venv/bin/python src/neighbour_check.py
 .venv/bin/python src/analyse.py
 .venv/bin/python src/test_eval.py            # touches the test set; run once, last
 .venv/bin/python src/make_figure.py

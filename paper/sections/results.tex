@@ -2,46 +2,47 @@
 \label{sec:results}
 
 \subsection{Baseline}
-On all 1,078 development notes, logistic regression chooses $C=100$, almost no regularisation, and reaches a 5-fold CV error of \LRcv{} $\pm$ \LRcvse{}: 6 wrong notes. Nested CV, which also accounts for choosing $C$, gives \LRnested{} $\pm$ \LRnestedse{} (Appendix~\ref{app:baseline}). The majority-class rule errs on 45.3\%. Even without regularisation, logistic regression still gets 4 of its own training notes wrong, so the classes are not linearly separable in these features. The baseline's remaining error is therefore bias, not a lack of data, and that already predicts how its learning curve will look.
+On all 1,078 development notes, logistic regression chooses $C=100$, almost no regularisation, and reaches a 5-fold CV error of \LRcv{} $\pm$ \LRcvse{} (6 wrong notes), against 45.3\% for the majority-class rule. Nested CV, which also accounts for choosing $C$, gives \LRnested{} $\pm$ \LRnestedse{}, within one SE of it (Appendix~\ref{app:baseline}). Even unregularised, logistic regression gets 4 of its own training notes wrong, so no plane separates the classes.
 
 \subsection{Learning curves}
 \label{sec:curves}
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{../figures/learning_curves.pdf}
-  \caption{(a) Mean error on held-out development notes over 50 draws per size (log--log). Solid lines are the core methods, dashed lines the later-course extensions. The arrow marks the neural network at $n=800$, where all 50 draws had zero errors. (b) Paired difference from logistic regression on the same draws, in percentage points, with $\pm$2 SE bars (symmetric-log axis, linear between $-1$ and $+1$). Below 0 is better than the baseline.}
+  \caption{(a) Mean error on held-out development notes over 50 draws per size (log--log). Solid lines are the core methods, dotted the quadratic logistic-regression diagnostic, dashed the later-course extensions. The arrow marks the neural network at $n=800$, where all 50 draws had zero errors. (b) Paired difference from logistic regression on the same draws, in percentage points, with $\pm$2 SE bars (symmetric-log axis, linear between $-1$ and $+1$). Below 0 is better than the baseline.}
   \label{fig:curves}
 \end{figure}
 
-Figure~\ref{fig:curves} shows the main result; full numbers are in Appendix~\ref{app:full}.
+Figure~\ref{fig:curves} shows the main result (all values in Appendix~\ref{app:full}). Throughout, ``$a \pm b$'' is a mean over 50 draws $\pm$ its SE, and we call a paired gap clear when it exceeds 2 SE.
 
-\paragraph{Logistic regression vs.\ $k$NN.} Logistic regression is clearly better at small sizes: at 50 notes it errs on \errLRFifty{} against \errKNNFifty{} for $k$NN, a paired gap of \diffKNNFifty{} $\pm$ \seKNNFifty{} points. The two tie at 100 notes (\errLRHundred{} vs.\ \errKNNHundred{}). From 150 notes $k$NN is clearly better (\diffKNNOneFifty{} $\pm$ \seKNNOneFifty{} points) and the gap keeps growing, because logistic regression flattens out while $k$NN does not: at 800 notes the errors are \errLREightHundred{} and \errKNNEightHundred{}, and $k$NN wins \winsKNNEightHundred{} of 50 draws. Inner CV picks $k=1$ in most draws at every size (Table~\ref{tab:params}). This matches the crossing curves Perlich et al.\ \cite{perlich2003tree} report for logistic regression against a more flexible learner, which has the lower error at large sizes but needs more data to get there.
+\paragraph{Logistic regression against $k$NN.} Logistic regression is clearly better with few notes: at 50 notes it errs on \errLRFifty{} $\pm$ \errseLRFifty{} against \errKNNFifty{} $\pm$ \errseKNNFifty{} for $k$NN, a paired gap of \diffKNNFifty{} $\pm$ \seKNNFifty{} points. At 100 notes the two tie (\diffKNNHundred{} $\pm$ \seKNNHundred{}). From 150 notes $k$NN is clearly better (\diffKNNOneFifty{} $\pm$ \seKNNOneFifty{}), and the gap grows because logistic regression flattens out while $k$NN does not: at 800 notes the errors are \errLREightHundred{} $\pm$ \errseLREightHundred{} and \errKNNEightHundred{} $\pm$ \errseKNNEightHundred{}, and $k$NN wins \winsKNNEightHundred{} of 50 draws. Inner CV picks $k=1$ in most draws at every size (Table~\ref{tab:params}). This matches the crossing curves Perlich et al.\ \cite{perlich2003tree} report between logistic regression and a more flexible learner.
 
-\paragraph{Extensions.} The two tree ensembles are worse than the baseline at every size up to 400 notes, often by several points: at 100 notes the forest errs on \errRFHundred{} and boosting on \errGBHundred{}. Boosting is clearly better than the baseline only at 800 notes (\errGBEightHundred{}), and the forest only ties it there. A larger forest grid on all development notes does not help (Appendix~\ref{app:forest}), so this is not a tuning problem. The small neural network, in contrast, has the lowest mean error of all five methods at every size. At 10 notes it errs on \errNNTen{} against \errLRTen{} for the baseline (\diffNNTen{} $\pm$ \seNNTen{} points), and at 800 notes none of its 50 draws makes a single error. CV most often picks the 8-unit network with weak weight decay.
+\paragraph{Why the baseline levels off.} With squared and interaction terms, logistic regression does not level off. It is clearly worse than the linear model with few notes (\diffQLRThirty{} $\pm$ \seQLRThirty{} points at 30 notes; at 50 notes the gap of \diffQLRFifty{} $\pm$ \seQLRFifty{} is just under 2 SE), ties it at 100 to 150 notes, and is clearly better from 200 notes on, reaching \errQLREightHundred{} $\pm$ \errseQLREightHundred{} at 800 (\diffQLREightHundred{} $\pm$ \seQLREightHundred{}). The linear model's floor of about 0.6\% is therefore bias: a curved boundary exists and is learnable from a few hundred notes.
 
-\begin{figure}[t]
-  \begin{minipage}[b]{0.44\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{../figures/grouped.pdf}
-    \captionof{figure}{Random draws (solid) vs.\ draws that keep each 8-row pseudo-specimen on one side of every split (dashed, $\pm$2 SE).}
-    \label{fig:grouped}
-  \end{minipage}\hfill
-  \begin{minipage}[b]{0.53\linewidth}
-    \centering
-    \captionof{table}{Training notes needed for the mean error to reach 2\% and 1\%, interpolated on the learning curves, with bootstrap 95\% intervals over draws. $^\dagger$Extension.}
-    \label{tab:reach}
-    \small
-    \setlength{\tabcolsep}{4pt}
-    \input{tables/reach.tex}
-    \vspace{14pt}
-  \end{minipage}
-\end{figure}
+\paragraph{Extensions.} The two tree ensembles are clearly worse than the baseline at every size up to 400 notes: at 100 notes the forest errs on \errRFHundred{} $\pm$ \errseRFHundred{} and boosting on \errGBHundred{} $\pm$ \errseGBHundred{}. Boosting is clearly better only at 800 notes, where the forest ties the baseline; a larger forest grid does not help (Appendix~\ref{app:forest}). The small neural network has the lowest mean error at every size, from \errNNTen{} $\pm$ \errseNNTen{} at 10 notes (baseline \errLRTen{} $\pm$ \errseLRTen{}) to zero errors in all 50 draws at 800; its gap to the baseline is clear at every size except 30.
 
-\paragraph{Notes needed to reach a target.} Table~\ref{tab:reach} turns the curves into the quantity a practitioner would ask for. To reach 2\% error, the neural network needs about \reachNNTwo{} notes and logistic regression \reachLRTwo{}, with $k$NN close behind at \reachKNNTwo{}. To reach 1\%, the order changes: the neural network needs about \reachNNOne{}, $k$NN \reachKNNOne{}, and logistic regression \reachLROne{}, more than twice as many as $k$NN. The forest needs the most at both targets. The bootstrap intervals for the core methods do not overlap at 1\%.
+\begin{table}[t]
+  \centering
+  \caption{Training notes needed for the mean error to reach 2\% and 1\%, interpolated on the learning curves, with bootstrap 95\% intervals over draws. $^\ddagger$Diagnostic for the baseline's bias. $^\dagger$Later-course extension.}
+  \label{tab:reach}
+  \small
+  \input{tables/reach.tex}
+\end{table}
+
+\paragraph{Notes needed to reach a target.} Table~\ref{tab:reach} answers the question directly. To reach 2\% error, the neural network needs about \reachNNTwo{} notes (95\% CI \reachNNTwoci{}) and logistic regression \reachLRTwo{} (\reachLRTwoci{}), with $k$NN close behind at \reachKNNTwo{} (\reachKNNTwoci{}). To reach 1\%, the order changes: the neural network needs about \reachNNOne{} (\reachNNOneci{}), $k$NN \reachKNNOne{} (\reachKNNOneci{}), the quadratic logistic regression \reachQLROne{} (\reachQLROneci{}), and the linear baseline \reachLROne{} (\reachLROneci{}). The intervals for $k$NN and the baseline do not overlap at 1\%, so this gap is real; those for $k$NN and the quadratic model do, so that pair is a tie.
 
 \subsection{Several images per specimen}
 \label{sec:grouped}
-If $k$NN with $k=1$ wins only because it finds a near-copy of the same physical note in the training set, its advantage should shrink when whole pseudo-specimens are kept on one side of the split. It does not (Figure~\ref{fig:grouped}, Table~\ref{tab:grouped}). With grouped draws, $k$NN errs on \gerrKNNTwoHundred{} at 200 notes and \gerrKNNEightHundred{} at 800, against \errKNNTwoHundred{} and \errKNNEightHundred{} with random draws; logistic regression moves from \errLREightHundred{} to \gerrLREightHundred{} at 800. Grouped 5-fold CV on all development notes gives the same picture (Section~\ref{sec:data}; logistic regression 0.65\% and $k$NN 0.09\% in both cases). Within the limits of our heuristic grouping, the crossover is not an artefact of specimen leakage.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../figures/grouped.pdf}
+  \caption{Specimen check. (a) Mean error with random draws (solid) and with draws that keep every 8-row run of forged notes on one side of each split (dashed, $\pm$2 SE). (b) Median distance from an evaluation note to its nearest training note, in standard deviations of the training features ($\pm$2 SE over draws).}
+  \label{fig:grouped}
+\end{figure}
+
+If $k$NN with $k=1$ won only because it found a near-copy of the same physical note in the training set, its advantage should shrink when whole pseudo-specimens are kept on one side of every split. It does not (Figure~\ref{fig:grouped}a). With grouped draws, $k$NN still overtakes logistic regression after 100 notes, with paired gaps of \gdiffKNNOneFifty{} $\pm$ \gseKNNOneFifty{} points at 150 notes and \gdiffKNNEightHundred{} $\pm$ \gseKNNEightHundred{} at 800, against \diffKNNOneFifty{} $\pm$ \seKNNOneFifty{} and \diffKNNEightHundred{} $\pm$ \seKNNEightHundred{} with random draws. Across all six methods and ten sizes, only 2 of 60 grouped means differ from the random-draw means by more than 2 SE, both at 20 or 30 notes and in opposite directions, about what chance alone would give (Appendix~\ref{app:grouped}).
+
+The nearest-neighbour distances explain why (Figure~\ref{fig:grouped}b, Table~\ref{tab:neighbour}). Notes in the same 8-row run are not near-copies: on all development notes, a forged note's nearest note within its own run is a median \sibDist{} standard units away, while its nearest forged note from another run is only \nonSibDist{} away, and only \sibShare{} of forged notes have a run-mate as their nearest forged neighbour. With random draws of 800 notes, the nearest training note of a forged evaluation note is a run-mate in only \nnSiblingRandomEightHundred{} of cases. Forged evaluation notes are no closer to the training set than genuine ones (median \nnForgedRandomEightHundred{} vs.\ \nnGenuineRandomEightHundred{} at 800 notes), and grouping leaves the distance unchanged. Within the limits of our heuristic grouping, the crossover is not an artefact of specimen leakage.
 
 \subsection{Held-out test set}
 \label{sec:test}
@@ -54,4 +55,4 @@ If $k$NN with $k=1$ wins only because it finds a near-copy of the same physical 
   \input{tables/test.tex}
 \end{table}
 
-Table~\ref{tab:test} gives the result of the single test evaluation. Logistic regression, $k$NN and boosting each misclassify \testerrLR{} of 270 notes (\testLR{}), the forest \testerrRF{}, and the neural network none. Every error is a false alarm; no method misses a forgery. These counts are too small to rank the methods: the 95\% intervals overlap heavily, and no McNemar test against the baseline comes close to significance ($p\ge0.62$). This is the outcome we expected before running it, and it is why the learning curves, not the test set, carry our conclusions. ROC curves are in Appendix~\ref{app:roc}.
+Table~\ref{tab:test} gives the single test evaluation. Logistic regression, $k$NN and boosting each misclassify \testerrLR{} of 270 notes (\testLR{}), the forest \testerrRF{}, and the neural network none. Every error is a false alarm; no method misses a forgery. No difference from the baseline exceeds its uncertainty (overlapping Wilson intervals, McNemar $p\ge0.62$), so, as planned, we report the test result as a tie.

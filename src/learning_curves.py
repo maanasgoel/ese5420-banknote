@@ -6,9 +6,11 @@ development rows, tune each method by stratified 5-fold CV inside that sample, a
 score it on all remaining development rows. All methods see the same draws, so the
 comparison is paired. The test set is not used.
 
-A second, "grouped" run repeats this for the two core methods with training notes
-drawn as whole 8-row blocks of the original file order (our stand-in for "all images
-of one specimen"), so no evaluation row shares a block with a training row.
+A second, "grouped" run repeats this for every method with the forged (class-1)
+notes drawn as whole runs of 8 consecutive rows in the original file order (our
+stand-in for "all images of one specimen"), so no evaluation note shares a run with a
+training note. Class-0 rows look shuffled and are drawn one by one. The inner CV folds
+are grouped the same way.
 
 Run:  .venv/bin/python src/learning_curves.py            # both runs
       .venv/bin/python src/learning_curves.py random     # only the main run
@@ -24,11 +26,11 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import (GridSearchCV, StratifiedGroupKFold, StratifiedKFold,
                                      train_test_split)
 
-from common import (CORE, FEATURES, N_FOLDS, RESULTS, SEED, TARGET, all_models,
+from common import (FEATURES, N_FOLDS, RESULTS, SEED, TARGET, all_models,
                     knn_grid_for, load_dev, pseudo_specimen_groups)
 
 SIZES = [10, 20, 30, 50, 100, 150, 200, 300, 400, 600, 800]
-GROUPED_SIZES = [50, 100, 200, 400, 800]  # below 50 there are too few blocks for 5 folds
+GROUPED_SIZES = SIZES[1:]  # at n=10 all forged notes would come from one run
 N_DRAWS = 50
 
 
@@ -61,24 +63,22 @@ def fit_and_score(X, y, tr, ev, n, cv, names, groups=None):
     return rows
 
 
-def random_draw(X, y, n, draw, names):
+def random_split(y, n, draw):
     seed = draw_seed(n, draw)
     tr, ev = train_test_split(np.arange(len(y)), train_size=n, stratify=y, random_state=seed)
-    inner = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=seed)
-    return [dict(r, draw=draw) for r in fit_and_score(X, y, tr, ev, n, inner, names)]
+    return tr, ev, StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=seed)
 
 
-def grouped_draw(X, y, groups, n, draw, names):
-    """Pick whole blocks per class until the class quota is met; evaluation rows come
-    only from blocks that were not picked (rows left over in a cut block are dropped)."""
-    seed = draw_seed(n, draw, tag=1)
+def grouped_split(y, groups, n, draw):
+    """Pick whole groups per class until the class quota is met; evaluation rows come
+    only from groups that were not picked (rows left over in a cut run are dropped)."""
+    seed = draw_seed(n, draw, tag=2)
     rng = np.random.default_rng(seed)
     n1 = int(round(n * y.mean()))
     tr, used = [], set()
     for c, quota in ((0, n - n1), (1, n1)):
-        blocks = rng.permutation(np.unique(groups[y == c]))
         taken = []
-        for b in blocks:
+        for b in rng.permutation(np.unique(groups[y == c])):
             if len(taken) >= quota:
                 break
             used.add(b)
@@ -86,7 +86,16 @@ def grouped_draw(X, y, groups, n, draw, names):
         tr.extend(taken[:quota])
     tr = np.array(tr)
     ev = np.flatnonzero(~np.isin(groups, list(used)))
-    inner = StratifiedGroupKFold(n_splits=N_FOLDS, shuffle=True, random_state=seed)
+    return tr, ev, StratifiedGroupKFold(n_splits=N_FOLDS, shuffle=True, random_state=seed)
+
+
+def random_draw(X, y, n, draw, names):
+    tr, ev, inner = random_split(y, n, draw)
+    return [dict(r, draw=draw) for r in fit_and_score(X, y, tr, ev, n, inner, names)]
+
+
+def grouped_draw(X, y, groups, n, draw, names):
+    tr, ev, inner = grouped_split(y, groups, n, draw)
     return [dict(r, draw=draw) for r in
             fit_and_score(X, y, tr, ev, n, inner, names, groups=groups[tr])]
 
@@ -105,7 +114,7 @@ def run(kind, X, y, groups):
         names, sizes = list(all_models()), SIZES
         task = lambda n, d: random_draw(X, y, n, d, names)  # noqa: E731
     else:
-        names, sizes = CORE, GROUPED_SIZES
+        names, sizes = list(all_models()), GROUPED_SIZES
         task = lambda n, d: grouped_draw(X, y, groups, n, d, names)  # noqa: E731
     t0 = time.time()
     jobs = [(n, d) for n in sizes for d in range(N_DRAWS)]

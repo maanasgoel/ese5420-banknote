@@ -21,6 +21,17 @@ Logistic regression,300,{'clf__C': np.float64(100.0)},0.22
 Logistic regression,400,{'clf__C': np.float64(100.0)},0.28
 Logistic regression,600,{'clf__C': np.float64(100.0)},0.28
 Logistic regression,800,{'clf__C': np.float64(100.0)},0.42
+Logistic regression (quadratic),10,{'clf__C': np.float64(0.001)},0.4
+Logistic regression (quadratic),20,{'clf__C': np.float64(10.0)},0.24
+Logistic regression (quadratic),30,{'clf__C': np.float64(1.0)},0.26
+Logistic regression (quadratic),50,{'clf__C': np.float64(1.0)},0.28
+Logistic regression (quadratic),100,{'clf__C': np.float64(3.1622776601683795)},0.2
+Logistic regression (quadratic),150,{'clf__C': np.float64(3.1622776601683795)},0.26
+Logistic regression (quadratic),200,{'clf__C': np.float64(1.0)},0.28
+Logistic regression (quadratic),300,{'clf__C': np.float64(10.0)},0.24
+Logistic regression (quadratic),400,{'clf__C': np.float64(31.622776601683793)},0.24
+Logistic regression (quadratic),600,{'clf__C': np.float64(31.622776601683793)},0.3
+Logistic regression (quadratic),800,{'clf__C': np.float64(10.0)},0.48
 Neural network,10,"{'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}",0.54
 Neural network,20,"{'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}",0.48
 Neural network,30,"{'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}",0.36

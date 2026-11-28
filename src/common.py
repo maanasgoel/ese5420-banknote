@@ -13,7 +13,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_FILE = ROOT / "data" / "data_banknote_authentication.txt"
@@ -41,6 +41,7 @@ MLP_HIDDEN = [(8,), (32,)]
 MLP_ALPHA = [1e-4, 1e-2, 1.0]
 
 CORE = ["Logistic regression", "kNN"]
+QUAD = "Logistic regression (quadratic)"  # diagnostic: is the baseline's plateau bias?
 EXTENSIONS = ["Random forest", "Gradient boosting", "Neural network"]
 
 
@@ -78,17 +79,16 @@ def load_dev():
 
 
 def pseudo_specimen_groups(df: pd.DataFrame, block: int = 8) -> np.ndarray:
-    """Heuristic group ids: consecutive runs of `block` rows (in original file order)
-    within each class. Used only for the leakage sensitivity check, because the UCI
-    file has no specimen ids."""
+    """Heuristic specimen ids. Class-1 rows show a repeating pattern about every 8 rows
+    in file order, so each run of `block` consecutive class-1 rows (in original file
+    order) is treated as one specimen. Class-0 rows look shuffled, so they cannot be
+    grouped and each is its own group. The UCI file has no real specimen ids."""
     groups = np.empty(len(df), dtype=int)
-    next_id = 0
-    for c in (0, 1):
-        idx = df.index[df[TARGET] == c]
-        order = idx[np.argsort(df.loc[idx, "row_id"].values)]
-        g = np.arange(len(order)) // block + next_id
-        groups[order] = g
-        next_id = g.max() + 1
+    idx1 = df.index[df[TARGET] == 1]
+    order = idx1[np.argsort(df.loc[idx1, "row_id"].values)]
+    groups[order] = np.arange(len(order)) // block
+    idx0 = df.index[df[TARGET] == 0]
+    groups[idx0] = groups[order].max() + 1 + np.arange(len(idx0))
     return groups
 
 
@@ -113,9 +113,17 @@ def models():
 
 
 def all_models():
-    """Core methods plus the later-module extensions (random forest, gradient
-    boosting, a one-hidden-layer neural network)."""
+    """Core methods, the quadratic logistic-regression diagnostic (squared and
+    interaction terms, 14 inputs), and the later-module extensions (random forest,
+    gradient boosting, a one-hidden-layer neural network)."""
     out = models()
+    out[QUAD] = (
+        Pipeline([("scale", StandardScaler()),
+                  ("poly", PolynomialFeatures(degree=2, include_bias=False)),
+                  ("scale2", StandardScaler()),
+                  ("clf", LogisticRegression(max_iter=5000))]),
+        {"clf__C": C_GRID},
+    )
     out["Gradient boosting"] = (
         GradientBoostingClassifier(n_estimators=GB_TREES, random_state=SEED),
         {"learning_rate": GB_LEARNING_RATE, "max_depth": GB_DEPTH},

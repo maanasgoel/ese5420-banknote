@@ -8,6 +8,14 @@ Table~\ref{tab:baseline} gives the baseline estimates on the development notes a
 
 \begin{table}[H]
   \centering
+  \caption{Data size and shape at each stage. ``Forged'' is the share of class 1.}
+  \label{tab:data}
+  \small
+  \input{tables/data.tex}
+\end{table}
+
+\begin{table}[H]
+  \centering
   \caption{Logistic-regression baseline on the 1,078 development notes. SE is the standard error of the five fold errors. The 95\% interval is a Wilson interval on the pooled out-of-fold errors.}
   \label{tab:baseline}
   \small
@@ -33,10 +41,10 @@ Table~\ref{tab:baseline} gives the baseline estimates on the development notes a
 \label{app:full}
 \begin{table}[H]
   \centering
-  \caption{Mean error (\%) $\pm$ SE over 50 draws, scored on the development notes not used for training. Bold marks the lowest mean at each size. $^\dagger$Extension.}
+  \caption{Mean error (\%) $\pm$ SE over 50 draws, scored on the development notes not used for training. Bold marks the lowest mean at each size. $^\ddagger$Quadratic diagnostic. $^\dagger$Extension.}
   \label{tab:full}
   \small
-  \input{tables/learning_full.tex}
+  \resizebox{\linewidth}{!}{\input{tables/learning_full.tex}}
 \end{table}
 
 \begin{table}[H]
@@ -55,14 +63,22 @@ Table~\ref{tab:baseline} gives the baseline estimates on the development notes a
   \resizebox{\linewidth}{!}{\input{tables/params.tex}}
 \end{table}
 
-\subsection{Grouped draws}
+\subsection{Specimen check}
 \label{app:grouped}
 \begin{table}[H]
   \centering
-  \caption{Mean error (\%) $\pm$ SE for random draws and for draws that keep each 8-row pseudo-specimen on one side of the split (training, inner CV folds and evaluation).}
+  \caption{Mean error (\%), random draws / grouped draws that keep every 8-row run of forged notes on one side of the split (training, inner CV folds and evaluation). Bold: the two differ by more than 2 SE. Over all 10 sizes and 6 methods only 2 of 60 cells do (logistic regression at $n=20$, shown, and the forest at $n=30$). SEs are in the result files.}
   \label{tab:grouped}
   \small
-  \input{tables/grouped.tex}
+  \resizebox{\linewidth}{!}{\input{tables/grouped.tex}}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Nearest training neighbour of each evaluation note, mean over 50 draws. Distance is Euclidean in features standardised on the training notes. ``Sibling'' is the share of forged evaluation notes whose nearest training note comes from the same 8-row run (random draws; 0 by construction for grouped draws). 1-NN error $\pm$ SE.}
+  \label{tab:neighbour}
+  \small
+  \resizebox{\linewidth}{!}{\input{tables/neighbour.tex}}
 \end{table}
 
 \subsection{Random-forest tuning}
@@ -86,4 +102,4 @@ Table~\ref{tab:baseline} gives the baseline estimates on the development notes a
 
 \section{Reproducibility}
 \label{app:repro}
-All code, the fixed split and the result files are at \url{https://github.com/maanasgoel/ese5420-banknote}. \texttt{src/baseline.py}, \texttt{src/learning\_curves.py}, \texttt{src/analyse.py} and \texttt{src/test\_eval.py} produce every number, and \texttt{src/make\_tables.py} writes every table and every number quoted in the text, so the paper cannot drift from the results. The full run takes about 20 minutes on an 8-core laptop (Python 3.10, scikit-learn 1.7.2).
+All code, the fixed split and the result files are at \url{https://github.com/maanasgoel/ese5420-banknote}. \texttt{src/baseline.py}, \texttt{src/learning\_curves.py}, \texttt{src/neighbour\_check.py}, \texttt{src/analyse.py} and \texttt{src/test\_eval.py} produce every number, and \texttt{src/make\_tables.py} writes every table and every number quoted in the text, so the paper cannot drift from the results. The full run takes about 25 minutes on an 8-core laptop (Python 3.10, scikit-learn 1.7.2).

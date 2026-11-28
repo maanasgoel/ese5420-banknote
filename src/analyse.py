@@ -1,6 +1,7 @@
 """Analysis of the learning-curve draws (development data only):
 
-* paired differences against the logistic-regression baseline at every size,
+* paired differences against the logistic-regression baseline at every size
+  (random and specimen-grouped draws),
 * training notes needed to reach 2% and 1% mean error, with bootstrap intervals,
 * which hyperparameters cross-validation picked at each size,
 * a fuller random-forest check on all development rows (bigger grid, OOB vs trees).
@@ -111,6 +112,8 @@ def main():
     df = pd.read_csv(RESULTS / "learning_curves_draws.csv")
     p = paired(df)
     p.to_csv(RESULTS / "paired_vs_lr.csv", index=False)
+    gp = paired(pd.read_csv(RESULTS / "learning_curves_grouped_draws.csv"))
+    gp.to_csv(RESULTS / "paired_vs_lr_grouped.csv", index=False)
     r = n_to_reach(df)
     r.to_csv(RESULTS / "n_to_reach.csv", index=False)
     c = chosen_params(df)

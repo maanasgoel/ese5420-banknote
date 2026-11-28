@@ -1,0 +1,185 @@
+                         method  n_train  mean_diff     se  wins  ties  losses  draws
+              Gradient boosting       10     0.0472 0.0181    18     0      32     50
+              Gradient boosting       20     0.0929 0.0120     6     0      44     50
+              Gradient boosting       30     0.0832 0.0065     1     0      49     50
+              Gradient boosting       50     0.0643 0.0052     1     0      49     50
+              Gradient boosting      100     0.0374 0.0038     0     0      50     50
+              Gradient boosting      150     0.0191 0.0019     2     1      47     50
+              Gradient boosting      200     0.0069 0.0013    12     4      34     50
+              Gradient boosting      300     0.0081 0.0015     7     3      40     50
+              Gradient boosting      400     0.0024 0.0008    15     5      30     50
+              Gradient boosting      600    -0.0016 0.0008    27     9      14     50
+              Gradient boosting      800    -0.0032 0.0008    34     7       9     50
+Logistic regression (quadratic)       10     0.1254 0.0167    10     1      39     50
+Logistic regression (quadratic)       20     0.0445 0.0101     9     0      41     50
+Logistic regression (quadratic)       30     0.0352 0.0063    10     1      39     50
+Logistic regression (quadratic)       50     0.0052 0.0028    22     1      27     50
+Logistic regression (quadratic)      100    -0.0018 0.0017    31     3      16     50
+Logistic regression (quadratic)      150    -0.0011 0.0012    31     3      16     50
+Logistic regression (quadratic)      200    -0.0047 0.0007    41     1       8     50
+Logistic regression (quadratic)      300    -0.0058 0.0007    42     2       6     50
+Logistic regression (quadratic)      400    -0.0065 0.0006    47     0       3     50
+Logistic regression (quadratic)      600    -0.0067 0.0005    46     3       1     50
+Logistic regression (quadratic)      800    -0.0060 0.0006    44     5       1     50
+                 Neural network       10    -0.0439 0.0121    33     1      16     50
+                 Neural network       20    -0.0165 0.0074    29     3      18     50
+                 Neural network       30    -0.0048 0.0027    30     3      17     50
+                 Neural network       50    -0.0047 0.0015    31     5      14     50
+                 Neural network      100    -0.0070 0.0012    44     4       2     50
+                 Neural network      150    -0.0059 0.0008    45     1       4     50
+                 Neural network      200    -0.0072 0.0007    47     2       1     50
+                 Neural network      300    -0.0080 0.0006    48     2       0     50
+                 Neural network      400    -0.0081 0.0005    50     0       0     50
+                 Neural network      600    -0.0075 0.0006    49     1       0     50
+                 Neural network      800    -0.0065 0.0006    45     5       0     50
+                  Random forest       10     0.0696 0.0146    13     0      37     50
+                  Random forest       20     0.0783 0.0098     5     0      45     50
+                  Random forest       30     0.0657 0.0046     1     0      49     50
+                  Random forest       50     0.0531 0.0042     1     0      49     50
+                  Random forest      100     0.0344 0.0035     1     0      49     50
+                  Random forest      150     0.0234 0.0021     0     0      50     50
+                  Random forest      200     0.0119 0.0016     8     1      41     50
+                  Random forest      300     0.0092 0.0013     5     2      43     50
+                  Random forest      400     0.0055 0.0010     7     6      37     50
+                  Random forest      600     0.0023 0.0009    19     2      29     50
+                  Random forest      800    -0.0004 0.0008    21     9      20     50
+                            kNN       10     0.0528 0.0164    16     0      34     50
+                            kNN       20     0.0550 0.0112     9     1      40     50
+                            kNN       30     0.0373 0.0049     6     0      44     50
+                            kNN       50     0.0166 0.0034    14     1      35     50
+                            kNN      100    -0.0001 0.0018    27     4      19     50
+                            kNN      150    -0.0023 0.0011    34     2      14     50
+                            kNN      200    -0.0040 0.0008    37     4       9     50
+                            kNN      300    -0.0051 0.0008    40     4       6     50
+                            kNN      400    -0.0061 0.0005    45     5       0     50
+                            kNN      600    -0.0068 0.0006    48     2       0     50
+                            kNN      800    -0.0052 0.0006    41     7       2     50
+                         method  target  n_needed  lo95  hi95  share_boot_not_reached
+              Gradient boosting     0.0     194.5 184.2 303.6                     0.0
+              Gradient boosting     0.0     445.7 402.6 479.4                     0.0
+            Logistic regression     0.0      70.9  57.6  82.7                     0.0
+            Logistic regression     0.0     344.8 278.1 414.9                     0.0
+Logistic regression (quadratic)     0.0      73.1  64.4  84.3                     0.0
+Logistic regression (quadratic)     0.0     161.9 134.2 178.2                     0.0
+                 Neural network     0.0      50.5  40.8  57.3                     0.0
+                 Neural network     0.0      92.1  80.0 108.1                     0.0
+                  Random forest     0.0     296.7 244.4 325.6                     0.0
+                  Random forest     0.0     614.3 556.9 645.4                     0.0
+                            kNN     0.0      84.9  76.7  95.9                     0.0
+                            kNN     0.0     148.9 130.4 176.4                     0.0
+                         method  n_train                                             most_common  share
+              Gradient boosting       10                 {'learning_rate': 0.05, 'max_depth': 1}   0.84
+              Gradient boosting       20                 {'learning_rate': 0.05, 'max_depth': 1}   0.62
+              Gradient boosting       30                 {'learning_rate': 0.05, 'max_depth': 1}   0.66
+              Gradient boosting       50                 {'learning_rate': 0.05, 'max_depth': 1}   0.52
+              Gradient boosting      100                  {'learning_rate': 0.2, 'max_depth': 1}   0.50
+              Gradient boosting      150                  {'learning_rate': 0.2, 'max_depth': 1}   0.50
+              Gradient boosting      200                  {'learning_rate': 0.2, 'max_depth': 1}   0.50
+              Gradient boosting      300                  {'learning_rate': 0.2, 'max_depth': 1}   0.54
+              Gradient boosting      400                  {'learning_rate': 0.2, 'max_depth': 3}   0.60
+              Gradient boosting      600                  {'learning_rate': 0.2, 'max_depth': 3}   0.68
+              Gradient boosting      800                  {'learning_rate': 0.2, 'max_depth': 3}   0.86
+            Logistic regression       10                           {'clf__C': np.float64(0.001)}   0.38
+            Logistic regression       20                             {'clf__C': np.float64(1.0)}   0.26
+            Logistic regression       30                             {'clf__C': np.float64(1.0)}   0.42
+            Logistic regression       50              {'clf__C': np.float64(3.1622776601683795)}   0.30
+            Logistic regression      100                             {'clf__C': np.float64(1.0)}   0.36
+            Logistic regression      150              {'clf__C': np.float64(3.1622776601683795)}   0.30
+            Logistic regression      200                             {'clf__C': np.float64(1.0)}   0.26
+            Logistic regression      300                           {'clf__C': np.float64(100.0)}   0.22
+            Logistic regression      400                           {'clf__C': np.float64(100.0)}   0.28
+            Logistic regression      600                           {'clf__C': np.float64(100.0)}   0.28
+            Logistic regression      800                           {'clf__C': np.float64(100.0)}   0.42
+Logistic regression (quadratic)       10                           {'clf__C': np.float64(0.001)}   0.40
+Logistic regression (quadratic)       20                            {'clf__C': np.float64(10.0)}   0.24
+Logistic regression (quadratic)       30                             {'clf__C': np.float64(1.0)}   0.26
+Logistic regression (quadratic)       50                             {'clf__C': np.float64(1.0)}   0.28
+Logistic regression (quadratic)      100              {'clf__C': np.float64(3.1622776601683795)}   0.20
+Logistic regression (quadratic)      150              {'clf__C': np.float64(3.1622776601683795)}   0.26
+Logistic regression (quadratic)      200                             {'clf__C': np.float64(1.0)}   0.28
+Logistic regression (quadratic)      300                            {'clf__C': np.float64(10.0)}   0.24
+Logistic regression (quadratic)      400              {'clf__C': np.float64(31.622776601683793)}   0.24
+Logistic regression (quadratic)      600              {'clf__C': np.float64(31.622776601683793)}   0.30
+Logistic regression (quadratic)      800                            {'clf__C': np.float64(10.0)}   0.48
+                 Neural network       10 {'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}   0.54
+                 Neural network       20 {'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}   0.48
+                 Neural network       30 {'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}   0.36
+                 Neural network       50 {'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}   0.50
+                 Neural network      100 {'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}   0.72
+                 Neural network      150 {'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}   0.58
+                 Neural network      200 {'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}   0.44
+                 Neural network      300 {'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}   0.56
+                 Neural network      400 {'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}   0.68
+                 Neural network      600 {'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}   0.70
+                 Neural network      800 {'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (8,)}   0.72
+                  Random forest       10              {'max_features': 1, 'min_samples_leaf': 1}   0.60
+                  Random forest       20              {'max_features': 1, 'min_samples_leaf': 1}   0.36
+                  Random forest       30              {'max_features': 1, 'min_samples_leaf': 1}   0.48
+                  Random forest       50              {'max_features': 1, 'min_samples_leaf': 1}   0.56
+                  Random forest      100              {'max_features': 1, 'min_samples_leaf': 1}   0.70
+                  Random forest      150              {'max_features': 1, 'min_samples_leaf': 1}   0.64
+                  Random forest      200              {'max_features': 1, 'min_samples_leaf': 1}   0.66
+                  Random forest      300              {'max_features': 1, 'min_samples_leaf': 1}   0.76
+                  Random forest      400              {'max_features': 1, 'min_samples_leaf': 1}   0.52
+                  Random forest      600              {'max_features': 1, 'min_samples_leaf': 1}   0.62
+                  Random forest      800              {'max_features': 1, 'min_samples_leaf': 1}   0.52
+                            kNN       10                                 {'clf__n_neighbors': 1}   0.80
+                            kNN       20                                 {'clf__n_neighbors': 1}   0.74
+                            kNN       30                                 {'clf__n_neighbors': 1}   0.74
+                            kNN       50                                 {'clf__n_neighbors': 1}   0.68
+                            kNN      100                                 {'clf__n_neighbors': 1}   0.82
+                            kNN      150                                 {'clf__n_neighbors': 1}   0.70
+                            kNN      200                                 {'clf__n_neighbors': 1}   0.80
+                            kNN      300                                 {'clf__n_neighbors': 1}   0.82
+                            kNN      400                                 {'clf__n_neighbors': 1}   0.90
+                            kNN      600                                 {'clf__n_neighbors': 1}   0.96
+                            kNN      800                                 {'clf__n_neighbors': 1}   0.98
+{
+  "small (used in curves)": {
+    "best": {
+      "max_features": "2",
+      "min_samples_leaf": "1",
+      "n_estimators": "200"
+    },
+    "cv_error": 0.005555555555555558,
+    "se": 0.0026995147661320784,
+    "n_configs": 6
+  },
+  "large": {
+    "best": {
+      "criterion": "gini",
+      "max_features": "3",
+      "min_samples_leaf": "1",
+      "n_estimators": "500"
+    },
+    "cv_error": 0.00462962962962965,
+    "se": 0.002070433312499814,
+    "n_configs": 64
+  },
+  "oob_vs_trees": [
+    {
+      "trees": 25,
+      "oob_error": 0.007421150278293154
+    },
+    {
+      "trees": 50,
+      "oob_error": 0.005565862708719838
+    },
+    {
+      "trees": 100,
+      "oob_error": 0.004638218923933235
+    },
+    {
+      "trees": 200,
+      "oob_error": 0.005565862708719838
+    },
+    {
+      "trees": 500,
+      "oob_error": 0.00649350649350644
+    },
+    {
+      "trees": 1000,
+      "oob_error": 0.007421150278293154
+    }
+  ]
+}
