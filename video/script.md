@@ -100,9 +100,12 @@ On the right, notes in the same run turn out to be far apart, 0.79 units, versus
 ## How to record it
 
 1. **Practise once with a timer.** If you go over 4:45, cut a sentence or two. Five minutes is a hard limit.
-2. **Record a screen share of the slides with both your voices.** That's all the course asks for: every member has to speak. Two easy ways:
+2. **Open the slides as a slideshow.** Either file works:
+   - `slides.pptx`: double-click and it opens in Keynote or PowerPoint. Press **Play** (Keynote) or **Slide Show > From Beginning** (PowerPoint). Arrow keys move between slides. Your lines are already in each slide's speaker notes, so the presenter view shows the script.
+   - `slides.pdf`: Adobe Acrobat opens it straight into full screen. In macOS Preview, use **View > Slideshow** (Shift-Cmd-F).
+3. **Record a screen share of the slides with both your voices.** That's all the course asks for: every member has to speak. Two easy ways:
    - **Zoom:** both join a call, one of you shares `slides.pdf` full screen, press Record. Each of you unmutes for your parts.
    - **Same room:** open the slides full screen and record with QuickTime (File > New Screen Recording, microphone on) or with Canvas Studio's screen recorder.
-3. **Turning the camera on is optional.** A small webcam bubble is nice but not required.
-4. **Upload it** as an *unlisted* YouTube video, or to Canvas Studio or Panopto, and copy the link.
-5. **Send the link to Maanas** (or paste it into the chat with Claude). It goes in `paper/main.tex`, line 28: `\def\videourl{https://...}`. Rebuild the paper, and the link appears under your names on page 1.
+4. **Turning the camera on is optional.** A small webcam bubble is nice but not required.
+5. **Upload it** as an *unlisted* YouTube video, or to Canvas Studio or Panopto, and copy the link.
+6. **Send the link to Maanas** (or paste it into the chat with Claude). It goes in `paper/main.tex`, line 28: `\def\videourl{https://...}`. Rebuild the paper, and the link appears under your names on page 1.

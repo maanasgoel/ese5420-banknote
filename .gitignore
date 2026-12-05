@@ -5,3 +5,4 @@ __pycache__/
 # local scratch and proposal drafts (not part of the analysis)
 tmp/
 output/
+node_modules/
